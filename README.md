@@ -62,3 +62,33 @@ Estoy en Windows/Linux y tengo poca experiencia con Hackintosh. Encárgate de to
 - Pide mi confirmación explícita antes de formatear o escribir en cualquier unidad USB.
 - NUNCA subas ni hagas `git push` de los nuevos identificadores SMBIOS a ningún repositorio público.
 ```
+
+---
+
+## Adaptar esta EFI a otro portátil o PC AMD (solo copia y pega el prompt)
+
+¿Tienes otro modelo de portátil HP u otro equipo **AMD Ryzen** (distinto número de núcleos, otra tarjeta Wi-Fi/Bluetooth, otro códec de audio o distinto SSD)? Abre esta carpeta en **Antigravity** o **OpenCode** desde Windows o Linux y pega este prompt para que la IA detecte tu hardware y adapte la `EFI` por ti:
+
+```text
+Tengo otro equipo distinto al HP 15-ef2xxx (887A) y quiero adaptar esta carpeta EFI (OpenCore 1.0.8) a mi hardware actual desde Windows/Linux, sin tocar mi disco interno.
+
+### Ejecuta estas tareas en orden
+1. Inspecciona el hardware de mi equipo (en Windows usando PowerShell/WMI/Administrador de dispositivos o en Linux usando `lscpu`, `lspci -nn`, `lsusb` y `/proc/asound`) para identificar:
+   - Modelo exacto de CPU y número de núcleos físicos (core count).
+   - Gráfica integrada/dedicada (PCI ID).
+   - Tarjeta Wi-Fi y Bluetooth (PCI/USB ID).
+   - Códec de audio (PCI/HDA ID).
+   - Modelo de SSD NVMe y controlador de touchpad (I2C/PS2/SMBus).
+2. Adapta `EFI/OC/config.plist` y `EFI/OC/Kexts/` según mi hardware real:
+   - **Parches AMD de Kernel (`Kernel -> Patch`):** ajusta los parches de conteo de núcleos si mi CPU no tiene 6 núcleos físicos, y verifica compatibilidad de gráficos (`NootedRed.kext` para Vega integrada o los kexts/boot-args necesarios).
+   - **Red y Bluetooth:** mantén los kexts de Realtek RTL8822CE solo si coinciden con mi tarjeta; si uso Intel, Broadcom u otro chipset, sustitúyelos y actualiza `Kernel -> Add` en `config.plist`.
+   - **Audio:** ajusta `SimpleHDA.kext` (`shdaid=`) o cambia a `AppleALC.kext` (`alcid=`) según mi códec real.
+   - **Almacenamiento e Input:** conserva `PC711Probe.kext` únicamente si mi SSD es SK hynix PC711/BC711, y verifica `VoodooI2C` / `VoodooPS2Controller` / `USBMap.kext` (indicándome cómo remapear USB si es necesario).
+3. Genera un SMBIOS único y válido acorde a mi equipo (por ejemplo `MacBookPro16,2` o el modelo recomendado), reemplaza los marcadores en `PlatformInfo -> Generic` (`SystemSerialNumber`, `MLB`, `SystemUUID`, `ROM` de 6 bytes) y valida la sintaxis de `EFI/OC/config.plist` con Python (`plistlib`).
+4. Pregúntame qué unidad corresponde a mi pendrive USB (mínimo 16 GB, FAT32/GPT), descarga la recuperación de macOS con `macrecovery.py` si hace falta, copia la `EFI/` adaptada al USB y recuérdame desactivar **Secure Boot** en BIOS antes de arrancar desde el USB.
+
+### Restricciones estrictas
+- NUNCA modifiques, formatees ni borres particiones de mi disco interno (Windows/Linux).
+- Pide mi confirmación explícita antes de formatear o escribir en cualquier unidad USB.
+- NUNCA subas ni hagas `git push` de mis identificadores SMBIOS a ningún repositorio público.
+```
