@@ -35,65 +35,30 @@ Carpeta `EFI` lista para usar con **OpenCore 1.0.8** en portátiles **HP 15-ef2x
 
 ---
 
-## Guía paso a paso desde Windows o Linux (principiantes)
+## Guía paso a paso (solo copia y pega el prompt)
 
-### Paso 1: Descargar este repositorio
-- **Sin usar Git:** en GitHub pulsa el botón verde **Code → Download ZIP** y descomprime la carpeta en tu Escritorio.
-- **Con Git:**
-  ```bash
-  git clone https://github.com/Cast131/HP-887A-Ryzen5-5500U-OpenCore-EFI.git
-  ```
+No necesitas conocimientos avanzados de Hackintosh. Deja que **Antigravity** o **OpenCode** se encarguen de todo desde **Windows** o **Linux**:
 
----
-
-### Paso 2: Generar tu propio SMBIOS (obligatorio)
-
-Cada Mac necesita un número de serie único para que funcionen servicios como App Store, iCloud o iMessage sin conflictos. Puedes hacerlo de forma automática con un agente de IA o manualmente:
-
-#### Opción A — Automática con Antigravity o OpenCode (recomendada si tienes poca experiencia)
-1. Abre la carpeta `HP-887A-Ryzen5-5500U-OpenCore-EFI` en **Antigravity** o **OpenCode** (en Windows o Linux).
-2. Copia y pega este **prompt** en el chat:
+1. Descarga este repositorio (**Code → Download ZIP** y descomprime, o usa `git clone https://github.com/Cast131/HP-887A-Ryzen5-5500U-OpenCore-EFI.git`).
+2. Abre la carpeta `HP-887A-Ryzen5-5500U-OpenCore-EFI` en **Antigravity** o **OpenCode**.
+3. Copia y pega este **prompt** completo en el chat:
 
 ```text
-Estoy en Windows/Linux y tengo poca experiencia con Hackintosh. Necesito preparar esta carpeta EFI (HP 15-ef2xxx / placa HP 887A, Ryzen 5 5500U, OpenCore 1.0.8) en un pendrive USB sin tocar mi disco interno.
+Estoy en Windows/Linux y tengo poca experiencia con Hackintosh. Encárgate de todo para preparar esta carpeta EFI (HP 15-ef2xxx / placa HP 887A, Ryzen 5 5500U, OpenCore 1.0.8, macOS Tahoe) en un pendrive USB lista para arrancar, sin tocar mi disco interno.
 
-### Tareas
-1. Descarga o usa GenSMBIOS (Python) para generar un SMBIOS único y válido para el modelo `MacBookPro16,2` (`SystemSerialNumber`, `MLB`, `SystemUUID` y un `ROM` de 6 bytes).
-2. Edita únicamente `EFI/OC/config.plist` dentro de `PlatformInfo -> Generic` para reemplazar `CAMBIAR_POR_TU_SERIAL`, `CAMBIAR_POR_TU_MLB`, `CAMBIAR_POR_TU_UUID` y `ROM` (tipo `data`, 6 bytes), manteniendo intacto `SystemProductName` (`MacBookPro16,2`) y todo el resto de parches, SSDTs y kexts.
-3. Valida con Python (`plistlib`) que `EFI/OC/config.plist` siga siendo un XML/plist válido sin errores de sintaxis.
-4. Guíame paso a paso en mi sistema operativo (Windows o Linux) para formatear un pendrive USB en FAT32, descargar el instalador de recuperación de macOS si hace falta (`macrecovery.py`) y copiar la carpeta `EFI/` al USB para arrancar por primera vez.
+### Ejecuta estas tareas en orden
+1. Detecta mi sistema operativo (Windows o Linux) y verifica si Python 3 está disponible (si falta, indícame cómo instalarlo rápido).
+2. Descarga o usa GenSMBIOS para generar un SMBIOS único y válido para el modelo `MacBookPro16,2` (`SystemSerialNumber`, `MLB`, `SystemUUID` y un `ROM` de 6 bytes).
+3. Edita únicamente `EFI/OC/config.plist` dentro de `PlatformInfo -> Generic` para reemplazar `CAMBIAR_POR_TU_SERIAL`, `CAMBIAR_POR_TU_MLB`, `CAMBIAR_POR_TU_UUID` y `ROM` (tipo `data`, 6 bytes), manteniendo intacto `SystemProductName` (`MacBookPro16,2`) y todo el resto de parches, SSDTs y kexts.
+4. Valida con Python (`plistlib`) que `EFI/OC/config.plist` siga siendo un XML/plist válido sin errores de sintaxis.
+5. Pregúntame qué unidad/ruta corresponde a mi pendrive USB (mínimo 16 GB) y encárgate de prepararlo:
+   - Ayúdame a formatearlo en FAT32 (GPT) de forma segura confirmando antes la unidad exacta para no borrar otro disco.
+   - Descarga la recuperación de macOS usando `macrecovery.py` de OpenCorePkg para crear `com.apple.recovery.boot` en la raíz del USB (si aún no está).
+   - Copia la carpeta `EFI/` completa a la raíz del USB.
+6. Al terminar, recuérdame los ajustes de BIOS en HP 887A: pulsar `F10` al encender para desactivar **Secure Boot** y luego `F9` para elegir el pendrive USB en el menú de arranque.
 
-### Restricciones
-- No modifiques ni borres las particiones de mi disco interno (Windows/Linux).
-- No subas ni hagas `git push` de los nuevos identificadores SMBIOS a ningún repositorio público.
+### Restricciones estrictas
+- NUNCA modifiques, formatees ni borres particiones de mi disco interno (Windows/Linux).
+- Pide mi confirmación explícita antes de formatear o escribir en cualquier unidad USB.
+- NUNCA subas ni hagas `git push` de los nuevos identificadores SMBIOS a ningún repositorio público.
 ```
-
-#### Opción B — Manual con GenSMBIOS + ProperTree (Windows o Linux)
-1. Asegúrate de tener **Python 3** instalado (en Windows desde [python.org](https://www.python.org/downloads/) marcando *Add Python to PATH*; en Linux suele venir preinstalado).
-2. Descarga [GenSMBIOS](https://github.com/corpnewt/GenSMBIOS):
-   - En **Windows:** ejecuta `GenSMBIOS.bat`.
-   - En **Linux:** ejecuta `python3 GenSMBIOS.py`.
-3. Elige la opción **3 (Generate SMBIOS)**, escribe `MacBookPro16,2` y copia los valores (`Serial`, `Board Serial` / `MLB`, `SmUUID`).
-4. Descarga [ProperTree](https://github.com/corpnewt/ProperTree) (`ProperTree.bat` en Windows o `python3 ProperTree.py` en Linux), abre `EFI/OC/config.plist` y entra en `PlatformInfo → Generic`:
-   - `SystemSerialNumber`: sustituye `CAMBIAR_POR_TU_SERIAL` por tu **Serial**.
-   - `MLB`: sustituye `CAMBIAR_POR_TU_MLB` por tu **Board Serial**.
-   - `SystemUUID`: sustituye `CAMBIAR_POR_TU_UUID` por tu **SmUUID**.
-   - `ROM`: sustituye `000000000000` por 6 bytes en hexadecimal (por ejemplo, la dirección MAC de tu tarjeta de red sin `:`).
-5. Guarda `EFI/OC/config.plist` (**Ctrl + S**).
-
----
-
-### Paso 3: Preparar el pendrive USB de arranque (Windows / Linux)
-
-1. Usa un pendrive USB de al menos **16 GB** formateado en **FAT32** (tabla de particiones GPT).
-2. Copia la carpeta `EFI/` completa a la **raíz** del pendrive (debe quedar `X:\EFI\` en Windows o `/media/<usuario>/<USB>/EFI/` en Linux).
-3. Si aún no tienes el instalador de macOS en el USB, descarga [OpenCorePkg](https://github.com/acidanthera/OpenCorePkg/releases) y usa su herramienta `Utilities/macrecovery/macrecovery.py` siguiendo la [guía oficial de Dortania para Windows/Linux](https://dortania.github.io/OpenCore-Install-Guide/installer-guide/) para generar la carpeta `com.apple.recovery.boot` junto a `EFI/` en la raíz del USB.
-
----
-
-### Paso 4: Ajustes de BIOS (HP 887A) y primer arranque
-
-1. Al encender el portátil, pulsa **F10** para entrar en la BIOS de HP y desactiva **Secure Boot** (en *Configuración del sistema / Seguridad*). Guarda y sal.
-2. Enciende de nuevo el portátil y pulsa **F9** varias veces para abrir el **Menú de arranque (Boot Menu)**.
-3. Selecciona tu **pendrive USB** para iniciar **OpenCore**.
-4. Una vez que hayas instalado macOS y comprobado que todo arranca correctamente desde el USB, podrás copiar tu carpeta `EFI/` a la partición EFI interna del SSD.
