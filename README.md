@@ -59,3 +59,30 @@ Antes de copiar esta carpeta `EFI` a tu pendrive o disco interno, genera tus pro
    - `SystemUUID`: sustituye `CAMBIAR_POR_TU_UUID` por tu **SmUUID** generado.
    - `ROM`: sustituye los bytes en cero (`000000000000`) por la dirección MAC de tu interfaz de red en formato hexadecimal (6 bytes) o por un valor de 6 bytes generado para `ROM`.
 5. Guarda `EFI/OC/config.plist`, valida la sintaxis y realiza una prueba de arranque desde un pendrive USB antes de actualizar la EFI interna.
+
+---
+
+### Opción automatizada con Antigravity o OpenCode
+
+Si prefieres que un agente de IA configure tu SMBIOS y valide el `config.plist` automáticamente:
+
+1. Clona o descarga este repositorio en tu equipo:
+   ```bash
+   git clone https://github.com/Cast131/HP-887A-Ryzen5-5500U-OpenCore-EFI.git
+   ```
+2. Abre la carpeta `HP-887A-Ryzen5-5500U-OpenCore-EFI` en **Antigravity** o **OpenCode**.
+3. Copia y pega este **prompt** en el chat:
+
+```text
+Necesito preparar esta carpeta EFI (HP 15-ef2xxx / placa HP 887A, Ryzen 5 5500U, OpenCore 1.0.8) para probarla en mi equipo sin tocar el disco interno.
+
+### Tareas
+1. Descarga o usa GenSMBIOS / macserial para generar un SMBIOS único y válido para el modelo `MacBookPro16,2` (`SystemSerialNumber`, `MLB`, `SystemUUID` y un `ROM` de 6 bytes).
+2. Edita únicamente `EFI/OC/config.plist` dentro de `PlatformInfo -> Generic` para reemplazar `CAMBIAR_POR_TU_SERIAL`, `CAMBIAR_POR_TU_MLB`, `CAMBIAR_POR_TU_UUID` y `ROM` (tipo `data`, 6 bytes), manteniendo intacto `SystemProductName` (`MacBookPro16,2`) y todo el resto de parches, SSDTs y kexts.
+3. Valida la sintaxis XML de `EFI/OC/config.plist` con `plutil -lint` (y `ocvalidate` si está disponible).
+4. Muéstrame los pasos para copiar la carpeta `EFI/` a un pendrive USB en FAT32 para hacer la primera prueba de arranque de forma segura.
+
+### Restricciones
+- No modifiques ni montes la partición EFI del disco interno sin mi confirmación explícita.
+- No subas ni hagas `git push` de los nuevos identificadores SMBIOS a ningún repositorio público.
+```
